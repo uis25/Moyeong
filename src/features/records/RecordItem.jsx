@@ -10,7 +10,7 @@ export default function RecordItem({ policy: p, status }) {
     <Button variant="link" onClick={() => openPolicy(p.id)}>{p.title}</Button>
     <div className="meta">{deadlineMeta(p)}</div>
     <div className="chips" role="group" aria-label="진행 상태">
-      <RecordChips policyId={p.id} />
+      <RecordChips policyId={p.id} clearable={false} />
       {/* 현재 상태를 다시 누른 것과 같아서 기록이 삭제됨 */}
       <Button variant="outline" onClick={() => toggleRecord(p.id, status)}>기록 삭제</Button>
     </div>

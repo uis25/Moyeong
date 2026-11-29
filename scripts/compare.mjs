@@ -31,6 +31,7 @@ const ORIGINAL_OVERRIDES = [
   ".ex{overflow-wrap:anywhere}", // 자세히 보기: 띄어쓰기 없는 긴 글자도 줄바꿈 (차이 27번)
   "body{word-break:keep-all;overflow-wrap:break-word}", // 어절 단위 줄바꿈 (차이 33번)
   ".cfold{margin-top:var(--space-16)}.cfold .btn{width:100%}", // 상세 맨 아래 접기 버튼 (차이 32번)
+  "#navfav{display:none!important}", // 메뉴의 '관심 정책' 항목 숨김 (오른쪽 위 숫자로만 이동, 차이 36번)
   ".ctoggle{display:inline-grid;place-items:center}.ctoggle>span{grid-area:1/1}.ctoggle>.off{visibility:hidden}", // 자세히 보기 ↔ 접기 너비 고정 (차이 32번)
   // 글꼴 출처 차이(차이 3번): Google Fonts와 npm 패키지의 글꼴 파일이 ◉ 기호를 몇 픽셀 다르게 그림 → 원본 쪽 ◉도 React와 같은 파일로
   // (같은 글꼴 이름·범위가 겹치면 나중에 정의한 @font-face가 먼저 쓰임)
@@ -59,6 +60,8 @@ const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
   // 카드 위치 맞춤 (React와 같은 동작). 원본 클릭 처리(document)보다 먼저 이전 상태를 기억하고(capture), 다시 그린 뒤(window bubble) 맞춤
   // - 다른 카드가 열린 채 새 카드를 펼치면: 누른 카드가 누르기 전 화면 위치에 그대로 (차이 34번)
   // - 아래 접기: 카드 머리가 메뉴 뒤로 지나가 있으면 카드 머리로 (차이 32번)
+  // 신청 기록 화면의 진행 상태 칩: 이미 선택된 칩을 다시 눌러도 기록이 지워지지 않게 원본 클릭 처리를 막음 (차이 35번)
+  document.addEventListener("click", e => { if (e.target.closest("#sideview .chip[data-rec][aria-pressed=true]")) e.stopPropagation() }, true);
   let prevOpen = null, prevTop = null;
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-open]"); if (!b) return;
@@ -294,11 +297,11 @@ const desktop = [
   ["cal-stats-click", async p => { await p.click("nav .stats >> text=모집 중"); await p.mouse.move(5, 890); await settle(p) }],
   ["back-cal", async p => { await p.click("#navcal"); await p.mouse.move(5, 890); await settle(p) }],
   ["cal-lnk", async p => { await p.locator("#calview .clist .lnk").first().click(); await p.mouse.move(5, 890); await settle(p, 1200) }],
-  ["nav-fav", async p => { await p.click("#navfav"); await p.mouse.move(5, 890); await settle(p) }],
+  ["nav-fav", async p => { await p.click("nav .stats >> text=관심 정책"); await p.mouse.move(5, 890); await settle(p) }],
   ["nav-rec", async p => { await p.click("#navrec"); await p.mouse.move(5, 890); await settle(p) }],
   ["rec-change", async p => { await p.locator("#sideview .chip >> text=신청 완료").first().click(); await settle(p, 300) }],
   ["rec-delete", async p => { await p.locator("#sideview >> text=기록 삭제").first().click(); await settle(p, 300) }],
-  ["fav-again", async p => { await p.click("#navfav"); await p.mouse.move(5, 890); await settle(p) }],
+  ["fav-again", async p => { await p.click("nav .stats >> text=관심 정책"); await p.mouse.move(5, 890); await settle(p) }],
   ["fav-remove", async p => { await p.locator("#sideview >> text=★ 해제").first().click(); await settle(p, 300) }],
   ["nav-home", async p => { await p.click("#navhome"); await p.mouse.move(5, 890); await settle(p) }],
   ["home-scroll", async p => { await p.evaluate(() => window.scrollTo(0, 700)); await settle(p, 300) }],
