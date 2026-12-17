@@ -26,7 +26,7 @@ export default function CalendarBody({ cal, policies, prefix }) {
       <h2 style={{ margin: 0 }}>{`${cal.year}년 ${cal.month + 1}월 신청 일정`}</h2>
       <Button variant="outline" data-calnav="1" aria-label="다음 달" onClick={() => cal.moveMonth(1)}>›</Button>
     </div>
-    <div className="calleg" aria-hidden="true"><span><i className="lg s"></i>접수 시작</span><span><i className="lg"></i>마감</span></div>
+    <div className="calleg" aria-hidden="true"><span className="cnt s">접수 시작</span><span className="cnt">마감</span></div>
     <CalendarGrid cal={cal} prefix={prefix} starts={starts} ends={ends} />
     <h3 style={{ fontSize: 16, margin: "20px 0 4px" }}>이번 달 일정</h3>
     <div className="clist">{monthRows.length ? monthRows : <div className="meta">이번 달 접수 시작·마감 일정 없음</div>}</div>

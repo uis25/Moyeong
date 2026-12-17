@@ -3,3 +3,4 @@
 .bar .selbtn{padding-top:var(--space-8);padding-bottom:var(--space-8)}
 .bar label.ck,.bar .sl{display:inline-flex;align-items:center;gap:var(--space-8);min-height:var(--size-touch);margin:0;font-size:var(--font-size-16);line-height:var(--line-height-24);color:var(--color-text);cursor:pointer}
 #list,.bar{scroll-margin-top:var(--space-72)}
+@media(min-width:721px){#list,.bar{scroll-margin-top:calc(var(--space-72) + var(--space-8))}} /* 넓은 화면 메뉴바(64px) 아래 16px */

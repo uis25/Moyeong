@@ -22,10 +22,10 @@
 .day .dn{display:grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-circle);font-size:var(--font-size-16);line-height:var(--line-height-24)}
 .day .cnt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 범례 */
-.calleg{display:flex;gap:var(--space-20);align-items:center;flex-wrap:wrap;margin-top:var(--space-16);font-size:var(--font-size-16);line-height:var(--line-height-24);color:var(--color-text)}
+.calleg{display:flex;gap:var(--space-8);align-items:center;flex-wrap:wrap;margin-top:var(--space-16);font-size:var(--font-size-16);line-height:var(--line-height-24);color:var(--color-text)}
 .calleg span{display:inline-flex;align-items:center;gap:var(--space-8)}
-.lg{width:20px;height:20px;border-radius:var(--radius-6);background:var(--orange-100);border:1px solid var(--color-danger)}
-.lg.s{background:var(--color-primary-soft);border-color:var(--color-primary)}
+/* 범례: 네모 표시 대신 날짜 칸의 분야 글자와 같은 배경색 글자 (docs/differences.md 46번) */
+.calleg .cnt{font-size:var(--font-size-14);line-height:var(--line-height-20);padding:var(--space-2) var(--space-10)}
 /* 이번 달 일정 목록 */
 #calview .clist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-24)}
 #calview .clist .alr{padding:0;flex-wrap:nowrap;min-width:0}

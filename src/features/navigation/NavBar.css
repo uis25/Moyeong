@@ -13,3 +13,5 @@ nav a.brand{color:var(--color-primary);font-size:var(--font-size-20);line-height
 nav a.brand.on{color:var(--color-primary)}
 .brandlogo{display:block;height:36px;width:auto}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brandlogo{background:var(--color-logo-bg);border-radius:var(--radius-8);padding:var(--space-4) var(--space-8);height:28px;box-sizing:content-box}}
+/* 넓은 화면 메뉴바: 높이 64px, 메뉴 사이 32px, 로고 옆 40px (docs/differences.md 47번). 모바일(720px 이하)은 그대로 56px */
+@media(min-width:721px){nav .w{height:64px;gap:var(--space-32)}nav a.brand{margin-right:var(--space-8)}}

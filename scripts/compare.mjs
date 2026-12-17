@@ -36,6 +36,8 @@ const ORIGINAL_OVERRIDES = [
   ".ctoggle{display:inline-grid;place-items:center}.ctoggle>span{grid-area:1/1}.ctoggle>.off{visibility:hidden}", // 자세히 보기 ↔ 접기 너비 고정 (차이 32번)
   ".badge.org{background:var(--blue-50);color:var(--blue-800)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .badge.org{background:var(--color-dark-blue-bg);color:var(--blue-300)}}", // 기관 배지 (차이 43번)
   ".pager button[aria-current=page]{background:none;color:var(--color-primary);font-weight:700}.pager button[data-page]:not(:first-child):not(:last-child):not([aria-current]){color:var(--color-text-sub)}", // 지금 페이지 번호: 초록 굵은 글자, 다른 번호는 회색 (차이 45번)
+  ".calleg{gap:8px}.calleg .cnt{font-size:14px;line-height:20px;padding:2px 10px}", // 달력 범례 (차이 46번)
+  "@media(min-width:721px){nav .w{height:64px;gap:32px}nav a.brand{margin-right:8px}}", // 넓은 화면 메뉴바 간격 (차이 47번)
   ".card.open{border-color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary)}", // 펼친 카드 진한 초록 테두리 (차이 42번)
   // 글꼴 출처 차이(차이 3번): Google Fonts와 npm 패키지의 글꼴 파일이 ◉ 기호를 몇 픽셀 다르게 그림 → 원본 쪽 ◉도 React와 같은 파일로
   // (같은 글꼴 이름·범위가 겹치면 나중에 정의한 @font-face가 먼저 쓰임)
@@ -305,6 +307,8 @@ const ORIGINAL_SCRIPT = async ({ policies, headings, guides, samples }) => {
   redefine("renderCal", '${(s2||[]).map(p=>`<span class="cnt s">${ccat(p)}</span>`).join("")}${(e||[]).map(p=>`<span class="cnt">${ccat(p)}</span>`).join("")}',
     '${__favFirst(s2,e).map(([p,t])=>`<span class="cnt${t=="s"?" s":""}">${__star(p)}${ccat(p)}</span>`).join("")}');
   window.__title = p => fav.includes(p.id) ? `<span>${__star(p)}${p.title}</span>` : p.title; // 정책명 앞 ★ (★과 정책명을 한 span으로)
+  // 달력 범례: 네모 표시 대신 분야 글자와 같은 배경색 글자 (차이 46번)
+  redefine("renderCal", '<div class="calleg" aria-hidden="true"><span><i class="lg s"></i>접수 시작</span><span><i class="lg"></i>마감</span></div>', '<div class="calleg" aria-hidden="true"><span class="cnt s">접수 시작</span><span class="cnt">마감</span></div>');
   redefineAll("renderCal", 'data-cal="${p.id}">${p.title}</button>', 'data-cal="${p.id}">${__title(p)}</button>');
   redefine("calPop", 'data-cal="${p.id}">${p.title}</button>', 'data-cal="${p.id}">${__title(p)}</button>');
   redefine("calPop", '${(sv||[]).map(p=>row(p,"접수 시작")).join("")}${(ev||[]).map(p=>row(p,"마감")).join("")}', '${__favFirst(sv,ev).map(([p,t])=>row(p,t=="s"?"접수 시작":"마감")).join("")}');
