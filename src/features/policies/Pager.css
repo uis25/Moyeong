@@ -2,7 +2,9 @@
 .pager[hidden]{display:none}
 .pager button{flex:none;width:var(--size-touch);height:var(--size-touch);padding:0;border:0;border-radius:var(--radius-12);background:none;color:var(--color-text);font-size:var(--font-size-16);line-height:var(--line-height-24)}
 .pager button:hover{background:var(--color-primary-soft)}
-.pager button[aria-current=page]{background:var(--color-primary);color:var(--color-white);font-weight:var(--font-weight-bold)}
+/* 지금 페이지: 초록 상자 대신 초록 굵은 글자, 다른 번호는 회색으로 한 단계 낮춤 (docs/differences.md 45번) */
+.pager button[data-page]:not(:first-child):not(:last-child):not([aria-current]){color:var(--color-text-sub)}
+.pager button[aria-current=page]{background:none;color:var(--color-primary);font-weight:var(--font-weight-bold)}
 .pager button[aria-disabled=true]{color:var(--color-text-sub);opacity:.5;cursor:default;background:none}
 .pager .gap{flex:none;width:var(--size-touch);text-align:center;color:var(--color-text-sub)}
 .pager button[data-page]:first-child,.pager button[data-page]:last-child{width:72px}

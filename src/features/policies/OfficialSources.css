@@ -1,0 +1,6 @@
+/* 공식 공고 바로가기: 상자(배경·테두리·둥근 모서리) 없이 위아래 선으로 구역만 나눔 (docs/differences.md 44번) */
+#srcs.panel{background:none;border:0;border-top:1px solid var(--color-line);border-bottom:1px solid var(--color-line);border-radius:0;padding-left:0;padding-right:0;margin-top:var(--space-56)} /* 페이지 번호와 간격 */
+/* 사이트 링크: 타원 칩·↗ 없이 글자만, 마우스를 올리거나 키보드로 고르면 밑줄 */
+#srcs .srclinks{display:flex;flex-wrap:wrap;gap:var(--space-8) var(--space-24)}
+#srcs .srclinks a{color:var(--color-text);font-weight:500;text-decoration:none;text-underline-offset:4px}
+#srcs .srclinks a:hover,#srcs .srclinks a:focus-visible{text-decoration:underline}

@@ -81,7 +81,7 @@ export default function AppProvider({ initial, children }) {
   const changeCondition = (field, value) => updateConditions({ ...conditions, [field]: value }, { syncHide: true });
   const toggleFilter = (key, v) => { const a = conditions[key]; return updateConditions({ ...conditions, [key]: a.includes(v) ? a.filter(i => i != v) : [...a, v] }) };
   async function resetAll() {
-    const next = { ...EMPTY_CONDITIONS, cats: [], sts: [] };
+    const next = { ...EMPTY_CONDITIONS, cats: [], sts: [], orgs: [] };
     setPage(1); setConditions(next); setQueryInput(""); setQuery(""); setHideMismatch(false);
     await saveConditions(next);
   }
@@ -153,7 +153,7 @@ export default function AppProvider({ initial, children }) {
   }
   /** 정책명을 누르면 목록으로 가서 필터를 풀고 해당 카드를 펼침 */
   async function openPolicy(id) {
-    const next = { ...conditions, cats: [], sts: [] };
+    const next = { ...conditions, cats: [], sts: [], orgs: [] };
     goView("list", () => { setOpenId(id); setJump(true); setConditions(next); setQueryInput(""); setQuery(""); setHideMismatch(false); setHideClosed(false) });
     const card = refs.cards.current[id];
     if (card) { card.scrollIntoView({ behavior: "smooth", block: "start" }); const b = refs.openButtons.current[id]; if (b) b.focus({ preventScroll: true }) }

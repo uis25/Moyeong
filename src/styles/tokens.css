@@ -20,6 +20,9 @@
   --orange-500: #F97316;
   --amber-100: #FEF3C7;
   --orange-100: #FFEDD5;
+  --blue-50: #EFF6FF;
+  --blue-300: #93C5FD;
+  --blue-800: #1E40AF;
   --red-100: #FEE2E2;
   --amber-300: #FCD34D;
   --orange-300: #FDBA74;
@@ -64,6 +67,7 @@
   --color-dark-goal-via: #2A2A1F;
   --color-dark-orange-bg: #3a2412;
   --color-dark-orange-bg-strong: #4A2A12;
+  --color-dark-blue-bg: #1E2A44;
   --color-dark-pillar-line: #3A3226;
   --color-dark-red-bg: #3b1a1a;
 

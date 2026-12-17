@@ -3,6 +3,7 @@
 import Badge, { STATUS_VARIANT } from "../../components/Badge";
 import Button from "../../components/Button";
 import SearchSnippet from "./SearchSnippet";
+import { agencyLabel } from "../../constants/agencies";
 import PolicyDetail from "./PolicyDetail";
 import { dday, periodText } from "../../utils/policyStatus";
 import { mix, highlight, highlightParts } from "../../utils/text";
@@ -23,14 +24,13 @@ export default function PolicyCard({ item, reviews }) {
     refs.openButtons.current[p.id]?.focus({ preventScroll: true });
   }
 
-  // 다른 카드를 펼친 동안에는 이 카드를 흐리게 (마우스를 올리거나 포커스가 들어오면 다시 선명하게, docs/differences.md 37번)
-  const fade = openId && !isOpen;
-  return <article className={`card${e.overall == "no" ? " dim" : ""}${fade ? " fade" : ""}`} id={`card-${p.id}`} ref={el => { refs.cards.current[p.id] = el }}>
+  // 펼친 카드는 진한 초록 테두리로 구분 (흐림은 조건 불일치 표시로만, docs/differences.md 42번)
+  return <article className={`card${e.overall == "no" ? " dim" : ""}${isOpen ? " open" : ""}`} id={`card-${p.id}`} ref={el => { refs.cards.current[p.id] = el }}>
     <div className="top">
       <div>
-        <Badge variant={STATUS_VARIANT[st]}>{`${st} ${dl}`}</Badge>
+        <Badge variant={STATUS_VARIANT[st]}>{`${st} ${dl}`}</Badge><Badge variant="org">{agencyLabel(p.organization)}</Badge>
         <h3>{highlight(p.title, QRE)}</h3>
-        <div className="meta">{mix(highlightParts(p.organization, QRE), " · ", p.eligibleFarmerTypes.join(", ") || "지원 대상 명시 없음")}<br />{mix(`신청 ${periodText(p)} · `, highlightParts(p.supportType.join("/"), QRE))}</div>
+        <div className="meta">{mix(highlightParts(p.organization, QRE), p.eligibleFarmerTypes.length > 0 && ` · ${p.eligibleFarmerTypes.join(", ")}`)}<br />{mix(`신청 ${periodText(p)} · `, highlightParts(p.supportType.join("/"), QRE))}</div>
         <SearchSnippet policy={p} QRE={QRE} />
       </div>
     </div>

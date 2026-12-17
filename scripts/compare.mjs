@@ -34,13 +34,15 @@ const ORIGINAL_OVERRIDES = [
   ".cfold{margin-top:var(--space-16)}.cfold .btn{width:100%}", // 상세 맨 아래 접기 버튼 (차이 32번)
   "#navfav{display:none!important}", // 메뉴의 '관심 정책' 항목 숨김 (오른쪽 위 숫자로만 이동, 차이 36번)
   ".ctoggle{display:inline-grid;place-items:center}.ctoggle>span{grid-area:1/1}.ctoggle>.off{visibility:hidden}", // 자세히 보기 ↔ 접기 너비 고정 (차이 32번)
-  ".card.fade{opacity:.6}.card.fade:not(.dim):hover,.card.fade:not(.dim):focus-within{opacity:1}", // 펼친 카드 외 나머지 카드 흐리게 (차이 37번)
+  ".badge.org{background:var(--blue-50);color:var(--blue-800)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .badge.org{background:var(--color-dark-blue-bg);color:var(--blue-300)}}", // 기관 배지 (차이 43번)
+  ".pager button[aria-current=page]{background:none;color:var(--color-primary);font-weight:700}.pager button[data-page]:not(:first-child):not(:last-child):not([aria-current]){color:var(--color-text-sub)}", // 지금 페이지 번호: 초록 굵은 글자, 다른 번호는 회색 (차이 45번)
+  ".card.open{border-color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary)}", // 펼친 카드 진한 초록 테두리 (차이 42번)
   // 글꼴 출처 차이(차이 3번): Google Fonts와 npm 패키지의 글꼴 파일이 ◉ 기호를 몇 픽셀 다르게 그림 → 원본 쪽 ◉도 React와 같은 파일로
   // (같은 글꼴 이름·범위가 겹치면 나중에 정의한 @font-face가 먼저 쓰임)
   ...[400, 500, 700, 800].map(w => `@font-face{font-family:"Noto Sans KR";font-weight:${w};font-style:normal;unicode-range:U+25C9;src:url(/node_modules/@fontsource/noto-sans-kr/files/noto-sans-kr-96-${w}-normal.woff2) format("woff2")}`),
   // 요청으로 바꾼 디자인(화면별 제목·이용 가이드, 선택 상자, 모바일 메뉴 등)은 React의 해당 CSS 파일을 원본 쪽에도 그대로 적용
   // (원본과 CSS 변수 이름이 달라 React 토큰 파일도 함께 넣음. 변수 정의만 있어 원본의 다른 부분에는 영향 없음)
-  ...["styles/tokens.css", "features/navigation/MobileMenu.css", "features/navigation/Hero.css", "features/navigation/PageGuide.css", "components/Select.css", "features/policies/ConditionsPanel.css", "features/policies/ResultBar.css", "components/FavStar.css", "features/mypage/MyPage.css", "features/policies/ConditionCompare.css"]
+  ...["styles/tokens.css", "features/navigation/MobileMenu.css", "features/navigation/Hero.css", "features/navigation/PageGuide.css", "components/Select.css", "features/policies/ConditionsPanel.css", "features/policies/ResultBar.css", "components/FavStar.css", "features/mypage/MyPage.css", "features/policies/ConditionCompare.css", "features/policies/OfficialSources.css"]
     .map(f => fs.readFileSync(path.join(ROOT, "src", f), "utf8")),
 ].join("\n");
 // 원본이 카드 HTML을 만드는 card() 함수를 감싸서 같은 변경을 적용 (요소 자체를 빼서 React와 같은 DOM으로 만듦)
@@ -101,13 +103,17 @@ const ORIGINAL_SCRIPT = async ({ policies, headings, guides, samples }) => {
         + x.e.checks.map((c, i) => { const n = T[K[i]] || [], m = mine(K[i]); return `<tr><th scope="row">${c[0]}</th><td data-label="공고 내용">${n.length ? n.map(t => `<div>${t}</div>`).join("") : '<span class="meta">공고에 명시 없음</span>'}</td><td data-label="내 조건">${m ?? '<span class="meta">입력 안 함</span>'}${c[2] ? `<div class="meta">${c[2]}</div>` : ""}</td><td><span class="badge ${LBL[c[1]][1]}">${CL[c[1]]}</span></td></tr>` }).join("")
         + "</tbody></table>";
     })
-    // 다른 카드를 펼친 동안 나머지 카드는 흐리게 (차이 37번)
-    .replace(/^<article class="card ([^"]*)"/, (m, c) => `<article class="card ${c}${open && open != x.p.id ? " fade" : ""}"`)
+    // 펼친 카드는 진한 초록 테두리 (차이 42번)
+    .replace(/^<article class="card ([^"]*)"/, (m, c) => `<article class="card ${c}${open == x.p.id ? " open" : ""}"`)
     // 정책 카드: 자격 판정 배지(첫 번째 배지) 제거
     .replace(/(<div class="top"><div>)<span class="badge [^"]*">[^<]*<\/span>/, "$1")
     // 모집 상태 배지 색: 모집 중 초록 · 마감 임박 주황(그대로) · 접수 예정 흐린 초록 · 확인 필요 노랑 · 마감 회색
     .replace(/(<div class="top"><div>)<span class="badge [^"]*">(([^ <]+(?: [^ <]+)?) [^<]*)<\/span>/, (m, head, text, st) =>
       `${head}<span class="badge ${{ "모집 중": "ok", "마감 임박": "dd", "접수 예정": "upcoming", "확인 필요": "chk", "마감": "gr" }[st] || "gr"}">${text}</span>`)
+    // 기관 배지: 모집 상태 배지 뒤 (차이 43번)
+    .replace(/(<div class="top"><div><span class="badge [^"]*">[^<]*<\/span>)/, (m, h) => `${h}<span class="badge org">${window.__agencyLabel(x.p.organization)}</span>`)
+    // 지원 대상이 비어 있으면 "지원 대상 명시 없음" 없이 기관 이름만 (차이 44번)
+    .replace(' · 지원 대상 명시 없음<br>', "<br>")
     // 공식 링크가 없으면 "공식 링크 없음" 대신 흐린 "공식 공고문 ↗" 버튼
     .replace('<span class="btn s" aria-disabled="true" style="opacity:.45;cursor:default">공식 링크 없음</span>', '<a class="btn s" aria-disabled="true" style="opacity:.45;pointer-events:none">공식 공고문 ↗</a>')
     // 신청 기간: 날짜가 빠진 쪽은 "?" 대신 있는 정보만 문장으로 (차이 23번)
@@ -164,6 +170,25 @@ const ORIGINAL_SCRIPT = async ({ policies, headings, guides, samples }) => {
     document.querySelector('label[for="age"]').textContent = "출생연도";
     age.min = "1900"; age.max = String(new Date().getFullYear()); age.placeholder = "예: 1994";
     ["영농 준비 중", "3년 이하", "3년 초과~5년 미만", "5년 이상~10년 미만", "10년 이상"].forEach((t, i) => { document.querySelector(`#exp option[value="${i}"]`).textContent = t });
+  }
+  // 기관 필터 · 기관 배지 (차이 43번): 내 조건에 '기관' 칩 줄(모집 상태 다음), 목록을 주관 기관 묶음으로 거름. 저장은 bmy의 orgs 칸
+  {
+    const ag = await import("/src/constants/agencies.js");
+    window.__agencyGroup = ag.agencyGroup; window.__agencyLabel = ag.agencyLabel; window.__ORGS = ag.AGENCY_GROUPS;
+    const row = document.getElementById("sts").closest(".frow");
+    row.insertAdjacentHTML("afterend", '<div class="frow"><span class="flab" id="orgs-l">기관</span><div class="chips" id="orgs" role="group" aria-labelledby="orgs-l"></div></div>');
+    S.orgs = (S.orgs || []).filter(x => ag.AGENCY_GROUPS.includes(x));
+    (0, eval)('save = function () { if (!S.orgs) S.orgs = []; ls.set("bmy", S) }'); // 원본 전체 초기화는 orgs 없이 S를 새로 만듦
+    redefine("render", 'chips($("sts"),STS,"sts");', 'chips($("sts"),STS,"sts");if(!S.orgs)S.orgs=[];chips($("orgs"),window.__ORGS,"orgs");');
+    redefine("render", 'S.sts.forEach(c=>tg.push(["sts:"+c,c]));', 'S.sts.forEach(c=>tg.push(["sts:"+c,c]));S.orgs.forEach(c=>tg.push(["orgs:"+c,c]));');
+    redefine("render", '&&(!S.sts.length||S.sts.includes(x.st))', '&&(!S.sts.length||S.sts.includes(x.st))&&(!S.orgs.length||S.orgs.includes(window.__agencyGroup(x.p.organization)))');
+    // 정책명으로 이동할 때 다른 필터와 같이 기관 필터도 풂
+    document.addEventListener("click", e => { if (e.target.closest("[data-cal]")) S.orgs = [] }, true);
+  }
+  // 공식 공고 바로가기 (차이 44번): 타원 칩 대신 글자 링크 (스타일은 React의 OfficialSources.css를 그대로 씀)
+  {
+    const box = document.querySelector("#srcs .chips"); box.className = "srclinks";
+    box.querySelectorAll("a").forEach(a => { a.removeAttribute("class"); a.removeAttribute("style"); a.textContent = a.textContent.replace(/ ↗$/, "") });
   }
   // 메뉴 안내판 없앰: 마우스를 올려도 열지 않고, 메뉴 링크의 팝업 속성도 뺌 (차이 24번)
   (0, eval)("showMega = function () {}");
@@ -319,6 +344,8 @@ const desktop = [
   ["hero-cta", async p => { await p.click("#herocta"); await p.mouse.move(5, 890); await settle(p) }],
   ["chip-농지", async p => { await p.click("#cats >> text=농지"); await settle(p, 300) }],
   ["chip-농지-off", async p => { await p.click("#cats >> text=농지"); await settle(p, 300) }],
+  ["chip-org", async p => { await p.click("#orgs >> text=서귀포농업기술센터"); await settle(p, 300) }],
+  ["chip-org-off", async p => { await p.click("#orgs >> text=서귀포농업기술센터"); await settle(p, 300) }],
   ["age", async p => { await p.fill("#age", "1994"); await settle(p, 300) }],
   ["open-reg", async p => { await p.click('[data-sel="reg"] .selbtn'); await settle(p, 300) }],
   ["region", async p => { await p.click('[data-sel="reg"] [data-value="제주시"]'); await settle(p, 300) }],
