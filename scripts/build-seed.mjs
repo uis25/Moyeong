@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const POLICIES = JSON.parse(fs.readFileSync(path.join(ROOT, "src/constants/policies.json"), "utf8"));
 
 const q = s => "'" + String(s).replace(/'/g, "''") + "'";
-const JSONB = new Set(["reference_links"]);
+const JSONB = new Set(["reference_links", "condition_texts"]);
 function lit(col, v) {
   if (v == null) return "null";
   if (JSONB.has(col)) return q(JSON.stringify(v)) + "::jsonb";

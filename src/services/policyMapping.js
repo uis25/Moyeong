@@ -23,6 +23,7 @@ export const POLICY_FIELDS = [
   ["details", "details", true],
   ["detailsMore", "details_more", true],
   ["eligibilityDetails", "eligibility_details"],
+  ["conditionTexts", "condition_texts", true], // 네 조건의 공고 원문 {age, region, exp, biz} (내 조건과 비교 왼쪽 칸)
   ["requiredDocuments", "required_documents"],
   ["officialNoticeUrl", "official_notice_url"],
   ["applicationUrl", "application_url"],

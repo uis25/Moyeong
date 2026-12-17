@@ -1,11 +1,11 @@
 // 정책 카드의 '자세히 보기' 내용 (요약 · 내 조건 비교 · 서류 · 후기 · 신청 기록 · 링크)
 // 주요 내용·신청 대상 및 자격 목록은 너무 길어 표시하지 않음 (데이터는 policies.json에 그대로 둠, docs/differences.md 26번)
-import Badge from "../../components/Badge";
+// 내 조건과 비교 표는 ConditionCompare (공고 원문 · 내 조건 · 배지, docs/differences.md 40번)
 import Button from "../../components/Button";
 import DocChecklist from "./DocChecklist";
+import ConditionCompare from "./ConditionCompare";
 import ReviewSection from "../reviews/ReviewSection";
 import RecordChips from "../records/RecordChips";
-import { ELIGIBILITY_LABELS, CHECK_LABELS } from "../../constants/conditions";
 import { EMPTY_MESSAGES } from "../../constants/messages";
 import { highlight } from "../../utils/text";
 import { useApp } from "../../app/AppContext";
@@ -26,7 +26,7 @@ export default function PolicyDetail({ item, reviews, onFold }) {
     {/* 요약: 공고의 목적·개요 문장을 원문 그대로. 없으면 안내 문구 */}
     {p.description ? <p style={{ margin: 0 }}>{highlight(p.description, QRE)}</p> : <p className="meta" style={{ margin: 0 }}>{EMPTY_MESSAGES.summary}</p>}
     <h4>내 조건과 비교 <span className="meta">(참고용)</span></h4>
-    <table className="cmp"><tbody>{item.e.checks.map(([name, result]) => <tr key={name}><td>{name}</td><td><Badge variant={ELIGIBILITY_LABELS[result][1]}>{CHECK_LABELS[result]}</Badge></td></tr>)}</tbody></table>
+    <ConditionCompare item={item} />
     <div className="note">{`정책 기준: 연령 ${p.ageText || range(p.minAge, p.maxAge, "세")} · 영농경력 ${range(p.minFarmingYears, p.maxFarmingYears, "년")} · 지역 ${p.eligibleRegions.join(", ") || "명시 없음"} · 농업경영체 등록 ${p.requiresBusinessRegistration == null ? "명시 없음" : p.requiresBusinessRegistration ? "필요" : "불필요"}. 이 비교는 공식 자격 심사가 아니며, 다른 필수 자격이 있을 수 있습니다.`}</div>
     <h4>준비 서류 체크리스트</h4>
     <DocChecklist policy={p} />

@@ -40,7 +40,7 @@ const ORIGINAL_OVERRIDES = [
   ...[400, 500, 700, 800].map(w => `@font-face{font-family:"Noto Sans KR";font-weight:${w};font-style:normal;unicode-range:U+25C9;src:url(/node_modules/@fontsource/noto-sans-kr/files/noto-sans-kr-96-${w}-normal.woff2) format("woff2")}`),
   // 요청으로 바꾼 디자인(화면별 제목·이용 가이드, 선택 상자, 모바일 메뉴 등)은 React의 해당 CSS 파일을 원본 쪽에도 그대로 적용
   // (원본과 CSS 변수 이름이 달라 React 토큰 파일도 함께 넣음. 변수 정의만 있어 원본의 다른 부분에는 영향 없음)
-  ...["styles/tokens.css", "features/navigation/MobileMenu.css", "features/navigation/Hero.css", "features/navigation/PageGuide.css", "components/Select.css", "features/policies/ConditionsPanel.css", "features/policies/ResultBar.css", "components/FavStar.css", "features/mypage/MyPage.css"]
+  ...["styles/tokens.css", "features/navigation/MobileMenu.css", "features/navigation/Hero.css", "features/navigation/PageGuide.css", "components/Select.css", "features/policies/ConditionsPanel.css", "features/policies/ResultBar.css", "components/FavStar.css", "features/mypage/MyPage.css", "features/policies/ConditionCompare.css"]
     .map(f => fs.readFileSync(path.join(ROOT, "src", f), "utf8")),
 ].join("\n");
 // 원본이 카드 HTML을 만드는 card() 함수를 감싸서 같은 변경을 적용 (요소 자체를 빼서 React와 같은 DOM으로 만듦)
@@ -93,6 +93,14 @@ const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
   const card = window.card;
   const ARROW = a => `<span aria-hidden="true"> ${a}</span>`; // 자세히 보기 ▾ · 접기 ▴ (차이 37번)
   window.card = x => card(x)
+    // 내 조건과 비교: [조건 | 공고 내용(원문) | 내 조건 | 배지] 표 (차이 40번)
+    .replace(/<table class="cmp">[\s\S]*?<\/table>/, () => {
+      const T = x.p.conditionTexts || {}, K = ["age", "region", "exp", "biz"], EXP = ["영농 준비 중", "1년 미만", "1~2년", "3~5년", "5년 초과"];
+      const mine = k => k == "age" ? (S.age !== "" ? `만 ${S.age}세` : null) : k == "region" ? S.region || null : k == "exp" ? (S.exp !== "" ? EXP[+S.exp] : null) : S.biz === "1" ? "등록함" : S.biz === "0" ? "등록 안 함" : null;
+      return '<table class="cmp cmp4"><thead><tr><th scope="col">조건</th><th scope="col">공고 내용</th><th scope="col">내 조건</th><th scope="col">비교</th></tr></thead><tbody>'
+        + x.e.checks.map((c, i) => { const n = T[K[i]] || [], m = mine(K[i]); return `<tr><th scope="row">${c[0]}</th><td data-label="공고 내용">${n.length ? n.map(t => `<div>${t}</div>`).join("") : '<span class="meta">공고에 명시 없음</span>'}</td><td data-label="내 조건">${m ?? '<span class="meta">입력 안 함</span>'}</td><td><span class="badge ${LBL[c[1]][1]}">${CL[c[1]]}</span></td></tr>` }).join("")
+        + "</tbody></table>";
+    })
     // 다른 카드를 펼친 동안 나머지 카드는 흐리게 (차이 37번)
     .replace(/^<article class="card ([^"]*)"/, (m, c) => `<article class="card ${c}${open && open != x.p.id ? " fade" : ""}"`)
     // 정책 카드: 자격 판정 배지(첫 번째 배지) 제거
