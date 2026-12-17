@@ -24,6 +24,7 @@ export const POLICY_FIELDS = [
   ["detailsMore", "details_more", true],
   ["eligibilityDetails", "eligibility_details"],
   ["conditionTexts", "condition_texts", true], // 네 조건의 공고 원문 {age, region, exp, biz} (내 조건과 비교 왼쪽 칸)
+  ["conditionRules", "condition_rules", true], // 원문으로 만든 판정 규칙 (형식: utils/eligibility.js)
   ["requiredDocuments", "required_documents"],
   ["officialNoticeUrl", "official_notice_url"],
   ["applicationUrl", "application_url"],

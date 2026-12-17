@@ -10,8 +10,6 @@ import { EMPTY_MESSAGES } from "../../constants/messages";
 import { highlight } from "../../utils/text";
 import { useApp } from "../../app/AppContext";
 
-const range = (a, b, unit) => a == null && b == null ? "명시 없음" : (a ?? "") + "~" + (b ?? "") + unit;
-
 /** 공식 링크 버튼 (주소가 없으면 흐리게 비활성) */
 function OfficialLink({ url, label, variant }) {
   return url
@@ -27,7 +25,8 @@ export default function PolicyDetail({ item, reviews, onFold }) {
     {p.description ? <p style={{ margin: 0 }}>{highlight(p.description, QRE)}</p> : <p className="meta" style={{ margin: 0 }}>{EMPTY_MESSAGES.summary}</p>}
     <h4>내 조건과 비교 <span className="meta">(참고용)</span></h4>
     <ConditionCompare item={item} />
-    <div className="note">{`정책 기준: 연령 ${p.ageText || range(p.minAge, p.maxAge, "세")} · 영농경력 ${range(p.minFarmingYears, p.maxFarmingYears, "년")} · 지역 ${p.eligibleRegions.join(", ") || "명시 없음"} · 농업경영체 등록 ${p.requiresBusinessRegistration == null ? "명시 없음" : p.requiresBusinessRegistration ? "필요" : "불필요"}. 이 비교는 공식 자격 심사가 아니며, 다른 필수 자격이 있을 수 있습니다.`}</div>
+    {/* 판정은 공고 원문 기준이라, 예전 숫자 기준(정책 기준: 연령 …) 줄은 빼고 안내 문장만 (41번) */}
+    <div className="note">이 비교는 공식 자격 심사가 아니며, 다른 필수 자격이 있을 수 있습니다.</div>
     <h4>준비 서류 체크리스트</h4>
     <DocChecklist policy={p} />
     <ReviewSection policy={p} reviews={reviews} />

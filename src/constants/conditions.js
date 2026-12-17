@@ -9,17 +9,17 @@ export const STATUSES = ["모집 중", "마감 임박", "접수 예정", "마감
 /** 영농 지역 선택지 */
 export const REGIONS = ["제주시", "서귀포시"];
 
-/** 영농경력 선택지: value는 EXPERIENCE_RANGES의 인덱스 */
-export const EXPERIENCE_LABELS = ["영농 준비 중", "1년 미만", "1~2년", "3~5년", "5년 초과"];
+/** 영농경력 선택지: value는 EXPERIENCE_RANGES의 인덱스. 구간 경계는 공고에 자주 나오는 경계(3년 이하 · 5년 이상 · 10년 미만)에 맞춤 (docs/differences.md 41번) */
+export const EXPERIENCE_LABELS = ["영농 준비 중", "3년 이하", "3년 초과~5년 미만", "5년 이상~10년 미만", "10년 이상"];
 
 /** 영농경력 선택지별 [최소, 최대] 연수 (자격 판정용) */
-export const EXPERIENCE_RANGES = [[0, 0], [0, 1], [1, 2], [3, 5], [5.01, 99]];
+export const EXPERIENCE_RANGES = [[0, 0], [0.01, 3], [3.01, 4.99], [5, 9.99], [10, 99]];
 
 /** 농업경영체 등록 선택지 */
 export const BUSINESS_OPTIONS = [["1", "등록함"], ["0", "등록 안 함"]];
 
 /** 내 조건 초기값 */
-export const EMPTY_CONDITIONS = { age: "", region: "", exp: "", biz: "", cats: [], sts: [] };
+export const EMPTY_CONDITIONS = { birthYear: "", region: "", exp: "", biz: "", cats: [], sts: [] };
 
 /** 정책 목록 한 쪽에 보여 줄 개수 */
 export const PAGE_SIZE = 10;

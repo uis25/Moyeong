@@ -54,7 +54,7 @@ const { data: policyRows, error: policyError } = await createClient(env.VITE_SUP
 if (policyError) throw policyError;
 const POLICIES = policyRows.map(rowToPolicy)
   .map(p => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, ["description", "details", "eligibilityDetails", "requiredDocuments"].includes(k) ? escTags(v) : v])));
-const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
+const ORIGINAL_SCRIPT = async ({ policies, headings, guides, samples }) => {
   // 시연용 예시 후기(차이 31번): 원본 메모리 후기 목록 앞에 넣고, localStorage에는 저장되지 않게 (React와 같은 동작)
   const lsSet = ls.set;
   ls.set = (k, v) => lsSet(k, k == "bmy_rv" && Array.isArray(v) ? v.filter(r => !String(r.authorId).startsWith("sample-")) : v);
@@ -95,10 +95,10 @@ const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
   window.card = x => card(x)
     // 내 조건과 비교: [조건 | 공고 내용(원문) | 내 조건 | 배지] 표 (차이 40번)
     .replace(/<table class="cmp">[\s\S]*?<\/table>/, () => {
-      const T = x.p.conditionTexts || {}, K = ["age", "region", "exp", "biz"], EXP = ["영농 준비 중", "1년 미만", "1~2년", "3~5년", "5년 초과"];
-      const mine = k => k == "age" ? (S.age !== "" ? `만 ${S.age}세` : null) : k == "region" ? S.region || null : k == "exp" ? (S.exp !== "" ? EXP[+S.exp] : null) : S.biz === "1" ? "등록함" : S.biz === "0" ? "등록 안 함" : null;
+      const T = x.p.conditionTexts || {}, K = ["age", "region", "exp", "biz"], EXP = ["영농 준비 중", "3년 이하", "3년 초과~5년 미만", "5년 이상~10년 미만", "10년 이상"];
+      const mine = k => k == "age" ? (S.age !== "" ? `${S.age}년생` : null) : k == "region" ? S.region || null : k == "exp" ? (S.exp !== "" ? EXP[+S.exp] : null) : S.biz === "1" ? "등록함" : S.biz === "0" ? "등록 안 함" : null;
       return '<table class="cmp cmp4"><thead><tr><th scope="col">조건</th><th scope="col">공고 내용</th><th scope="col">내 조건</th><th scope="col">비교</th></tr></thead><tbody>'
-        + x.e.checks.map((c, i) => { const n = T[K[i]] || [], m = mine(K[i]); return `<tr><th scope="row">${c[0]}</th><td data-label="공고 내용">${n.length ? n.map(t => `<div>${t}</div>`).join("") : '<span class="meta">공고에 명시 없음</span>'}</td><td data-label="내 조건">${m ?? '<span class="meta">입력 안 함</span>'}</td><td><span class="badge ${LBL[c[1]][1]}">${CL[c[1]]}</span></td></tr>` }).join("")
+        + x.e.checks.map((c, i) => { const n = T[K[i]] || [], m = mine(K[i]); return `<tr><th scope="row">${c[0]}</th><td data-label="공고 내용">${n.length ? n.map(t => `<div>${t}</div>`).join("") : '<span class="meta">공고에 명시 없음</span>'}</td><td data-label="내 조건">${m ?? '<span class="meta">입력 안 함</span>'}${c[2] ? `<div class="meta">${c[2]}</div>` : ""}</td><td><span class="badge ${LBL[c[1]][1]}">${CL[c[1]]}</span></td></tr>` }).join("")
         + "</tbody></table>";
     })
     // 다른 카드를 펼친 동안 나머지 카드는 흐리게 (차이 37번)
@@ -125,6 +125,8 @@ const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
     .replace(/<button class="btn s" (data-open="[^"]*" aria-expanded="(true|false)")>[^<]*<\/button>/, (m, attrs, o) =>
       `<button class="btn ctoggle" ${attrs}><span${o == "true" ? ' class="off"' : ""}>자세히 보기${ARROW("▾")}</span><span${o == "true" ? "" : ' class="off"'}>접기${ARROW("▴")}</span></button>`)
     .replace(/\s*(<button class="ic" data-fav="[^"]*"[^>]*>[^<]*<\/button>)(<\/div>\s*<div class="cact">[\s\S]*?)(<\/div>)/, "$2$1$3")
+    // 판정은 공고 원문 기준이라 예전 숫자 기준 줄은 빼고 안내 문장만 (차이 41번)
+    .replace(/<div class="note">정책 기준:[^<]*<\/div>/, '<div class="note">이 비교는 공식 자격 심사가 아니며, 다른 필수 자격이 있을 수 있습니다.</div>')
     .replace(/<\/div><\/article>$/, `<div class="cfold"><button class="btn s" data-open="${x.p.id}" aria-expanded="true">접기${ARROW("▴")}</button></div></div></article>`);
   // 목록 정렬: 모집 상태 순서(마감 임박·모집 중 → 접수 예정 → 확인 필요 → 마감) 추가.
   // 원본 render() 안의 정렬 부분만 바꿔 같은 이름으로 다시 정의 (render를 부르는 다른 함수들도 새 render를 씀)
@@ -151,7 +153,18 @@ const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
     redefine("render", '$("tags").innerHTML=(tg.length?`<button class="ic" id="reset">전체 초기화</button>`:"")+tg.map(t=>`<button class="tag" data-rm="${t[0]}" aria-label="${t[1]} 필터 해제">${t[1]} ✕</button>`).join("");',
       '$("reset").className=tg.length?"ic":"ic off";tg.length?$("reset").removeAttribute("aria-hidden"):$("reset").setAttribute("aria-hidden","true");');
   }
-  redefine("renderHome", "<span>만 나이·영농 지역·영농경력·농업경영체 등록 여부 입력 (이 기기에만 저장)</span>", "<span>만 나이·영농 지역·영농경력·농업경영체 등록 여부 입력</span>");
+  redefine("renderHome", "<span>만 나이·영농 지역·영농경력·농업경영체 등록 여부 입력 (이 기기에만 저장)</span>", "<span>출생연도·영농 지역·영농경력·농업경영체 등록 여부 입력</span>");
+  // 내 조건 판정 (차이 41번): 만 나이 → 출생연도 입력, 영농경력 구간을 공고 경계에 맞춤, 판정은 공고 원문으로 만든 규칙 기준.
+  // 원본 판정 함수(evaluate)를 React와 같은 판정 모듈로 바꿈 (같은 Vite 서버에서 불러옴). 저장 형식은 그대로 (S.age 칸에 출생연도)
+  {
+    const elig = await import("/src/utils/eligibility.js");
+    window.__evaluate = p => elig.evaluate(p, elig.toProfile({ birthYear: S.age, region: S.region, exp: S.exp, biz: S.biz }));
+    (0, eval)("evaluate = function (p) { return window.__evaluate(p) }");
+    const age = document.getElementById("age");
+    document.querySelector('label[for="age"]').textContent = "출생연도";
+    age.min = "1900"; age.max = String(new Date().getFullYear()); age.placeholder = "예: 1994";
+    ["영농 준비 중", "3년 이하", "3년 초과~5년 미만", "5년 이상~10년 미만", "10년 이상"].forEach((t, i) => { document.querySelector(`#exp option[value="${i}"]`).textContent = t });
+  }
   // 메뉴 안내판 없앰: 마우스를 올려도 열지 않고, 메뉴 링크의 팝업 속성도 뺌 (차이 24번)
   (0, eval)("showMega = function () {}");
   document.querySelectorAll("nav a[aria-haspopup]").forEach(a => { a.removeAttribute("aria-haspopup"); a.removeAttribute("aria-expanded") });
@@ -306,7 +319,7 @@ const desktop = [
   ["hero-cta", async p => { await p.click("#herocta"); await p.mouse.move(5, 890); await settle(p) }],
   ["chip-농지", async p => { await p.click("#cats >> text=농지"); await settle(p, 300) }],
   ["chip-농지-off", async p => { await p.click("#cats >> text=농지"); await settle(p, 300) }],
-  ["age", async p => { await p.fill("#age", "32"); await settle(p, 300) }],
+  ["age", async p => { await p.fill("#age", "1994"); await settle(p, 300) }],
   ["open-reg", async p => { await p.click('[data-sel="reg"] .selbtn'); await settle(p, 300) }],
   ["region", async p => { await p.click('[data-sel="reg"] [data-value="제주시"]'); await settle(p, 300) }],
   ["exp", async p => { await pick(p, "exp", "1"); await settle(p, 300) }],
