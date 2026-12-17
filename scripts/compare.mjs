@@ -25,6 +25,7 @@ await server.listen();
 const BASE = server.resolvedUrls.local[0].replace(/\/$/, "");
 const URLS = { orig: BASE + "/original/original/index.html", react: BASE + "/" };
 const settle = (p, ms = 900) => p.waitForTimeout(ms);
+const FIXED_TODAY = new Date("2026-11-20T10:00:00+09:00"); // 비교할 때의 '오늘' (원본·React 같은 날)
 // 원본에서 의도적으로 바꾼 부분(docs/differences.md)은 원본 쪽에 같은 변경을 CSS로 적용한 뒤 비교
 const ORIGINAL_OVERRIDES = [
   ".upcoming{background:var(--g2);color:var(--g);opacity:.45}", // 접수 예정 배지 (흐린 초록)
@@ -33,12 +34,13 @@ const ORIGINAL_OVERRIDES = [
   ".cfold{margin-top:var(--space-16)}.cfold .btn{width:100%}", // 상세 맨 아래 접기 버튼 (차이 32번)
   "#navfav{display:none!important}", // 메뉴의 '관심 정책' 항목 숨김 (오른쪽 위 숫자로만 이동, 차이 36번)
   ".ctoggle{display:inline-grid;place-items:center}.ctoggle>span{grid-area:1/1}.ctoggle>.off{visibility:hidden}", // 자세히 보기 ↔ 접기 너비 고정 (차이 32번)
+  ".card.fade{opacity:.6}.card.fade:not(.dim):hover,.card.fade:not(.dim):focus-within{opacity:1}", // 펼친 카드 외 나머지 카드 흐리게 (차이 37번)
   // 글꼴 출처 차이(차이 3번): Google Fonts와 npm 패키지의 글꼴 파일이 ◉ 기호를 몇 픽셀 다르게 그림 → 원본 쪽 ◉도 React와 같은 파일로
   // (같은 글꼴 이름·범위가 겹치면 나중에 정의한 @font-face가 먼저 쓰임)
   ...[400, 500, 700, 800].map(w => `@font-face{font-family:"Noto Sans KR";font-weight:${w};font-style:normal;unicode-range:U+25C9;src:url(/node_modules/@fontsource/noto-sans-kr/files/noto-sans-kr-96-${w}-normal.woff2) format("woff2")}`),
   // 요청으로 바꾼 디자인(화면별 제목·이용 가이드, 선택 상자, 모바일 메뉴 등)은 React의 해당 CSS 파일을 원본 쪽에도 그대로 적용
   // (원본과 CSS 변수 이름이 달라 React 토큰 파일도 함께 넣음. 변수 정의만 있어 원본의 다른 부분에는 영향 없음)
-  ...["styles/tokens.css", "features/navigation/MobileMenu.css", "features/navigation/Hero.css", "features/navigation/PageGuide.css", "components/Select.css", "features/policies/ConditionsPanel.css", "features/policies/ResultBar.css"]
+  ...["styles/tokens.css", "features/navigation/MobileMenu.css", "features/navigation/Hero.css", "features/navigation/PageGuide.css", "components/Select.css", "features/policies/ConditionsPanel.css", "features/policies/ResultBar.css", "components/FavStar.css", "features/mypage/MyPage.css"]
     .map(f => fs.readFileSync(path.join(ROOT, "src", f), "utf8")),
 ].join("\n");
 // 원본이 카드 HTML을 만드는 card() 함수를 감싸서 같은 변경을 적용 (요소 자체를 빼서 React와 같은 DOM으로 만듦)
@@ -67,6 +69,14 @@ const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
     const b = e.target.closest("[data-open]"); if (!b) return;
     prevOpen = open; prevTop = document.getElementById("card-" + b.dataset.open).getBoundingClientRect().top;
   }, true);
+  // 최근 본 정책 (차이 39번): 원본 클릭 처리가 끝난 뒤, 상세를 열었거나(data-open) 정책명으로 이동했으면(data-cal) 맨 앞에 기록
+  const recentGet = () => { try { const v = JSON.parse(localStorage.getItem("bmy_recent")); return Array.isArray(v) ? v : [] } catch (e) { return [] } };
+  const recentSet = v => localStorage.setItem("bmy_recent", JSON.stringify(v));
+  window.addEventListener("click", e => {
+    const b = e.target.closest("[data-open],[data-cal]"); if (!b) return;
+    const id = b.dataset.open || b.dataset.cal;
+    if (b.dataset.cal || open == id) recentSet([id, ...recentGet().filter(x => x != id)].slice(0, 10));
+  });
   window.addEventListener("click", e => {
     const b = e.target.closest("[data-open]"); if (!b) return;
     const id = b.dataset.open, card = document.getElementById("card-" + id); if (!card) return;
@@ -81,7 +91,10 @@ const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
   P.splice(0, P.length, ...policies); // 원본 스크립트의 최상위 const P (배열 내용만 교체)
   STS.splice(STS.indexOf("확인 필요"), 1); // 모집 상태 필터 칩에서 "확인 필요" 제거
   const card = window.card;
+  const ARROW = a => `<span aria-hidden="true"> ${a}</span>`; // 자세히 보기 ▾ · 접기 ▴ (차이 37번)
   window.card = x => card(x)
+    // 다른 카드를 펼친 동안 나머지 카드는 흐리게 (차이 37번)
+    .replace(/^<article class="card ([^"]*)"/, (m, c) => `<article class="card ${c}${open && open != x.p.id ? " fade" : ""}"`)
     // 정책 카드: 자격 판정 배지(첫 번째 배지) 제거
     .replace(/(<div class="top"><div>)<span class="badge [^"]*">[^<]*<\/span>/, "$1")
     // 모집 상태 배지 색: 모집 중 초록 · 마감 임박 주황(그대로) · 접수 예정 흐린 초록 · 확인 필요 노랑 · 마감 회색
@@ -102,9 +115,9 @@ const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
       samples.some(r => r.policyId == x.p.id && r.createdAt == d) ? span + ' <span class="badge gr">예시 후기</span>' : m)
     // 정책 카드 버튼 (차이 32번): '자세히 보기'는 진한 초록, 관심 버튼은 공식 링크 버튼 옆으로, 펼치면 상세 맨 아래에도 접기 버튼
     .replace(/<button class="btn s" (data-open="[^"]*" aria-expanded="(true|false)")>[^<]*<\/button>/, (m, attrs, o) =>
-      `<button class="btn ctoggle" ${attrs}><span${o == "true" ? ' class="off"' : ""}>자세히 보기</span><span${o == "true" ? "" : ' class="off"'}>접기</span></button>`)
+      `<button class="btn ctoggle" ${attrs}><span${o == "true" ? ' class="off"' : ""}>자세히 보기${ARROW("▾")}</span><span${o == "true" ? "" : ' class="off"'}>접기${ARROW("▴")}</span></button>`)
     .replace(/\s*(<button class="ic" data-fav="[^"]*"[^>]*>[^<]*<\/button>)(<\/div>\s*<div class="cact">[\s\S]*?)(<\/div>)/, "$2$1$3")
-    .replace(/<\/div><\/article>$/, `<div class="cfold"><button class="btn s" data-open="${x.p.id}" aria-expanded="true">접기</button></div></div></article>`);
+    .replace(/<\/div><\/article>$/, `<div class="cfold"><button class="btn s" data-open="${x.p.id}" aria-expanded="true">접기${ARROW("▴")}</button></div></div></article>`);
   // 목록 정렬: 모집 상태 순서(마감 임박·모집 중 → 접수 예정 → 확인 필요 → 마감) 추가.
   // 원본 render() 안의 정렬 부분만 바꿔 같은 이름으로 다시 정의 (render를 부르는 다른 함수들도 새 render를 씀)
   const SORT_OLD = 'L.sort((a,b)=>{const c=(a.st=="마감")-(b.st=="마감");if(c)return c;if(so=="due"){if(a.st=="마감")return end(b.p)-end(a.p);return end(a.p)-end(b.p)}if(so=="new")return(b.p.reg||"").localeCompare(a.p.reg||"");return rank[a.e.overall]-rank[b.e.overall]||(QX.length?b.qs-a.qs:0)||b.e.score-a.e.score});';
@@ -235,6 +248,41 @@ const ORIGINAL_SCRIPT = ({ policies, headings, guides, samples }) => {
     document.addEventListener("focusin", e => { if (open && !document.querySelector("nav").contains(e.target)) set(false) });
     matchMedia("(max-width:720px)").addEventListener("change", e => { if (!e.matches) set(false) });
   }
+  // 달력: 관심 정책은 날짜 칸·날짜 팝업에서 맨 앞에, 분야·정책명 앞에 ★ (차이 38번)
+  const redefineAll = (name, from, to) => {
+    const src = window[name].toString();
+    if (!src.includes(from)) throw new Error(`원본 ${name}()에서 바꿀 코드를 찾지 못함`);
+    (0, eval)(`${name} = ` + src.split(from).join(to));
+  };
+  window.__star = p => fav.includes(p.id) ? '<span class="favstar" aria-hidden="true">★ </span>' : "";
+  window.__favFirst = (s, e) => { const all = [...(s || []).map(p => [p, "s"]), ...(e || []).map(p => [p, "e"])]; return [...all.filter(([p]) => fav.includes(p.id)), ...all.filter(([p]) => !fav.includes(p.id))] };
+  redefine("renderCal", '${(s2||[]).map(p=>`<span class="cnt s">${ccat(p)}</span>`).join("")}${(e||[]).map(p=>`<span class="cnt">${ccat(p)}</span>`).join("")}',
+    '${__favFirst(s2,e).map(([p,t])=>`<span class="cnt${t=="s"?" s":""}">${__star(p)}${ccat(p)}</span>`).join("")}');
+  window.__title = p => fav.includes(p.id) ? `<span>${__star(p)}${p.title}</span>` : p.title; // 정책명 앞 ★ (★과 정책명을 한 span으로)
+  redefineAll("renderCal", 'data-cal="${p.id}">${p.title}</button>', 'data-cal="${p.id}">${__title(p)}</button>');
+  redefine("calPop", 'data-cal="${p.id}">${p.title}</button>', 'data-cal="${p.id}">${__title(p)}</button>');
+  redefine("calPop", '${(sv||[]).map(p=>row(p,"접수 시작")).join("")}${(ev||[]).map(p=>row(p,"마감")).join("")}', '${__favFirst(sv,ev).map(([p,t])=>row(p,t=="s"?"접수 시작":"마감")).join("")}');
+  // 마이페이지 (차이 39번): 메뉴 맨 끝 링크 + 관심 정책·신청 기록과 같은 영역(#sideview)에 최근 본 정책 목록
+  {
+    const a = document.createElement("a"); a.href = "#"; a.id = "navmy"; a.textContent = "마이페이지";
+    document.getElementById("navcond").after(a);
+    a.addEventListener("click", e => { e.preventDefault(); setView("my") });
+    window.__my = el => {
+      const L = recentGet().map(id => P.find(p => p.id == id)).filter(Boolean), V = { "모집 중": "ok", "마감 임박": "dd", "접수 예정": "upcoming", "확인 필요": "chk", "마감": "gr" };
+      el.innerHTML = `<div class="myhead"><h2>최근 본 정책 <span class="meta">${L.length}건</span></h2>${L.length ? '<button class="ic" data-myclear="1">전체 지우기</button>' : ""}</div>`
+        + (L.length ? L.map(p => { const st = status(p); return `<div class="alr myrow"><span class="badge ${V[st]}">${st}</span><div class="mytxt"><button class="lnk" data-cal="${p.id}">${p.title}</button><div class="meta">${rowMeta(p)}</div></div><button type="button" class="myx" data-myx="${p.id}" aria-label="최근 본 정책에서 지우기: ${p.title}"><span aria-hidden="true">✕</span></button></div>` }).join("")
+          : '<div class="empty">아직 본 정책이 없어요<br>정책 카드의 자세히 보기를 열면 이곳에 모입니다.</div>');
+    };
+    document.addEventListener("click", e => {
+      const x = e.target.closest("[data-myx]"), c = e.target.closest("[data-myclear]");
+      if (x) { recentSet(recentGet().filter(i => i != x.dataset.myx)); renderSide() }
+      else if (c && confirm("최근 본 정책을 모두 지울까요?")) { recentSet([]); renderSide() }
+    });
+    redefine("renderSide", 'if(curView=="fav"){', 'if(curView=="my")window.__my(el);else if(curView=="fav"){');
+    redefine("setView", '$("sideview").style.display=v=="fav"||v=="rec"?"":"none"', '$("sideview").style.display=v=="fav"||v=="rec"||v=="my"?"":"none"');
+    redefine("setView", '["rec","navrec"]]', '["rec","navrec"],["my","navmy"]]');
+    redefine("setView", 'if(v=="fav"||v=="rec")renderSide()', 'if(v=="fav"||v=="rec"||v=="my")renderSide()');
+  }
   // 다른 화면으로 가면 달력 날짜 팝업 닫기 + 상단 제목 바꾸기
   (0, eval)('{ const sv = setView; setView = function (v) { if (v != "cal") calSel = null; const x = sv(v); window.__hero(v); window.__guide(v); return x } }');
   window.render();
@@ -310,6 +358,12 @@ const desktop = [
   ["home-now", async p => { await p.locator(".nowc").first().click(); await p.mouse.move(5, 890); await settle(p, 1200) }],
   ["stats-due", async p => { await p.click("nav .stats >> text=마감 임박"); await p.mouse.move(5, 890); await settle(p) }],
   ["nav-cond", async p => { await p.click("#navcond"); await p.mouse.move(5, 890); await settle(p) }],
+  // 마이페이지: 최근 본 정책 → 하나 지우기 → 정책명으로 이동 → 전체 지우기 (확인 창은 '확인') (차이 39번)
+  ["nav-my", async p => { await p.click("#navmy"); await p.mouse.move(5, 890); await settle(p) }],
+  ["my-remove", async p => { await p.locator(".myrow .myx").first().click(); await settle(p, 300) }],
+  ["my-lnk", async p => { await p.locator(".myrow .lnk").nth(1).click(); await p.mouse.move(5, 890); await settle(p, 1200) }],
+  ["nav-my2", async p => { await p.click("#navmy"); await p.mouse.move(5, 890); await settle(p) }],
+  ["my-clear", async p => { p.once("dialog", d => d.accept()); await p.click(".myhead >> text=전체 지우기"); await settle(p, 300) }],
   // 이용 가이드 닫기 → 다른 화면은 그대로 열림 → 다시 보기
   ["guide-close", async p => { await p.click("#navcal"); await p.mouse.move(5, 890); await settle(p); await p.click(".guide .gclose"); await settle(p, 300) }],
   ["guide-other", async p => { await p.click("#navrec"); await p.mouse.move(5, 890); await settle(p) }],
@@ -373,6 +427,8 @@ async function run(browser, label, steps, ctxOpts, fullPage = false) {
   const ctx = {}, pages = {};
   for (const k of ["orig", "react"]) {
     ctx[k] = await browser.newContext(ctxOpts); pages[k] = await ctx[k].newPage();
+    // 오늘 날짜를 고정: 날짜가 지나 이번 달 달력에 일정이 없어지면 달력 단계가 멈추므로, 일정이 있는 날로 맞춤 (타이머는 그대로 동작)
+    await pages[k].clock.setFixedTime(FIXED_TODAY);
     pages[k].on("pageerror", e => console.log(`[${label}/${k}] pageerror`, e.message));
     pages[k].on("console", m => { if (m.type() == "error" || m.type() == "warning") console.log(`[${label}/${k}] console.${m.type()}`, m.text().slice(0, 200)) });
     await pages[k].goto(URLS[k], { waitUntil: "networkidle" }); await pages[k].evaluate(() => document.fonts.ready);

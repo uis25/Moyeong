@@ -1,0 +1,14 @@
+/* 마이페이지: 최근 본 정책 */
+.myhead{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);margin-bottom:var(--space-8)}
+.myhead h2{margin:0}
+/* 한 줄: [상태 배지] [정책명 + 기관·마감] [✕]. 좁은 화면에서는 배지를 정책명 위로 */
+.alr.myrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--space-12);align-items:start;padding:var(--space-8) 0;border-top:1px solid var(--color-line)}
+.alr.myrow .badge{white-space:nowrap;margin:var(--space-10) 0 0;min-width:76px;text-align:center}
+.alr.myrow .myx{width:var(--size-touch);height:var(--size-touch);margin-right:calc(var(--space-8) * -1);display:grid;place-items:center;border:0;border-radius:var(--radius-circle);background:none;color:var(--color-text-sub);font-size:var(--font-size-16);cursor:pointer}
+.alr.myrow .myx:hover,.alr.myrow .myx:focus-visible{background:var(--color-primary-soft);color:var(--color-text)}
+@media(max-width:720px){
+  .alr.myrow{grid-template-columns:minmax(0,1fr) auto}
+  .alr.myrow .badge{grid-column:1;justify-self:start;min-width:0}
+  .alr.myrow .mytxt{grid-column:1}
+  .alr.myrow .myx{grid-column:2;grid-row:1 / 3}
+}

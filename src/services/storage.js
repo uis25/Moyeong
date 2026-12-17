@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   reviews: "bmy_rv",      // 후기 배열
   userId: "bmy_uid",      // 이 기기의 작성자 id
   closedGuides: "bmy_guide", // 닫은 이용 가이드의 화면 키 배열 (React에서 추가)
+  recent: "bmy_recent",   // 최근 본 정책 id 배열, 최근 것이 앞 (React에서 추가, 마이페이지)
 };
 
 /** JSON 값 읽기 (없거나 읽을 수 없으면 fallback) */

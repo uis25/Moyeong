@@ -18,6 +18,7 @@ import OfficialSources from "../features/policies/OfficialSources";
 import CalendarView from "../features/calendar/CalendarView";
 import FavoritesView from "../features/favorites/FavoritesView";
 import RecordsView from "../features/records/RecordsView";
+import MyPageView from "../features/mypage/MyPageView";
 import FeedbackButton from "../features/feedback/FeedbackButton";
 import { useApp } from "./AppContext";
 
@@ -32,9 +33,9 @@ export default function AppLayout() {
       <SearchBox />
       <ConditionsPanel />
       <CalendarView />
-      {/* 관심 정책 · 신청 기록이 함께 쓰는 영역 */}
-      <Panel id="sideview" hidden={view != "fav" && view != "rec"} aria-live="polite">
-        {view == "fav" ? <FavoritesView /> : view == "rec" ? <RecordsView /> : null}
+      {/* 관심 정책 · 신청 기록 · 마이페이지가 함께 쓰는 영역 */}
+      <Panel id="sideview" hidden={view != "fav" && view != "rec" && view != "my"} aria-live="polite">
+        {view == "fav" ? <FavoritesView /> : view == "rec" ? <RecordsView /> : view == "my" ? <MyPageView /> : null}
       </Panel>
       <ResultBar />
       <PolicyList />

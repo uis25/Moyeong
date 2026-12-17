@@ -15,6 +15,7 @@ import { saveConditions } from "../services/conditionsService";
 import { saveFavorite, removeFavorite } from "../services/favoritesService";
 import { saveDocumentCheck } from "../services/documentsService";
 import { saveRecord, removeRecord } from "../services/recordsService";
+import { addRecent, removeRecent, clearRecent } from "../services/recentService";
 
 export default function AppProvider({ initial, children }) {
   const { policies, sources, userId } = initial;
@@ -22,7 +23,8 @@ export default function AppProvider({ initial, children }) {
   const [favorites, setFavorites] = useState(initial.favorites);
   const [documents, setDocuments] = useState(initial.documents);
   const [records, setRecords] = useState(initial.records);
-  const [view, setView] = useState("home");             // home · list · cal · fav · rec
+  const [recent, setRecent] = useState(initial.recent);  // 최근 본 정책 id (마이페이지)
+  const [view, setView] = useState("home");             // home · list · cal · fav · rec · my
   const [openId, setOpenId] = useState(null);           // 상세를 펼친 정책 id
   const [page, setPage] = useState(1);
   const [jump, setJump] = useState(false);              // 다음 렌더에서 펼친 정책이 있는 쪽으로 이동
@@ -109,8 +111,14 @@ export default function AppProvider({ initial, children }) {
       const shift = card.getBoundingClientRect().top - before;
       if (shift) window.scrollBy({ top: shift, behavior: "instant" });
     }
+    if (prev != id) await viewed(id);
     await saveConditions(conditions);
   }
+  /* ---- 최근 본 정책 (마이페이지, docs/differences.md 39번) ---- */
+  /** 상세를 연 정책을 최근 본 정책 맨 앞에 */
+  async function viewed(id) { setRecent(await addRecent(id)) }
+  async function removeRecentPolicy(id) { setRecent(await removeRecent(id)) }
+  async function clearRecentPolicies() { setRecent(await clearRecent()) }
   async function toggleFavorite(id) {
     const on = favorites.includes(id);
     setFavorites(on ? favorites.filter(x => x != id) : [...favorites, id]);
@@ -149,14 +157,15 @@ export default function AppProvider({ initial, children }) {
     goView("list", () => { setOpenId(id); setJump(true); setConditions(next); setQueryInput(""); setQuery(""); setHideMismatch(false); setHideClosed(false) });
     const card = refs.cards.current[id];
     if (card) { card.scrollIntoView({ behavior: "smooth", block: "start" }); const b = refs.openButtons.current[id]; if (b) b.focus({ preventScroll: true }) }
+    await viewed(id);
     await saveConditions(next);
   }
   const value = {
-    policies, sources, userId, initialReviews: initial.reviews, conditions, favorites, documents, records, view, openId, queryInput, query, sort, hideMismatch, hideClosed,
+    policies, sources, userId, initialReviews: initial.reviews, conditions, favorites, documents, records, recent, view, openId, queryInput, query, sort, hideMismatch, hideClosed,
     QX, QRE, list, page: currentPage, totalPages, statuses, refs,
     goView, scrollToListTop, search, changeQueryInput, clearQuery,
     changeCondition, toggleFilter, resetAll, changeSort, changeHideMismatch, changeHideClosed, changePage,
-    toggleOpen, keepCardTopVisible, toggleFavorite, toggleRecord, toggleDocument,
+    toggleOpen, keepCardTopVisible, toggleFavorite, toggleRecord, toggleDocument, removeRecentPolicy, clearRecentPolicies,
     heroCta, sortGo, goConditions, goTarget, openPolicy,
   };
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

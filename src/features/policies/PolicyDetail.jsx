@@ -42,6 +42,6 @@ export default function PolicyDetail({ item, reviews, onFold }) {
     {(p.references || []).length ? <ul className="refs">{p.references.map((r, i) => <li key={i}><a href={r.url} target="_blank" rel="noopener noreferrer">{`${r.label} ↗`}</a></li>)}</ul> : null}
     <div className="note">{`출처: ${p.sourceName} · 확인일 ${p.lastVerifiedAt || "미확인"}`}</div>
     {/* 긴 상세를 다 읽은 뒤 위로 올라가지 않고 바로 접기 */}
-    <div className="cfold"><Button variant="soft" aria-expanded="true" onClick={onFold}>접기</Button></div>
+    <div className="cfold"><Button variant="soft" aria-expanded="true" onClick={onFold}>접기<span aria-hidden="true"> ▴</span></Button></div>
   </div>;
 }

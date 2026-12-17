@@ -23,7 +23,9 @@ export default function PolicyCard({ item, reviews }) {
     refs.openButtons.current[p.id]?.focus({ preventScroll: true });
   }
 
-  return <article className={`card${e.overall == "no" ? " dim" : ""}`} id={`card-${p.id}`} ref={el => { refs.cards.current[p.id] = el }}>
+  // 다른 카드를 펼친 동안에는 이 카드를 흐리게 (마우스를 올리거나 포커스가 들어오면 다시 선명하게, docs/differences.md 37번)
+  const fade = openId && !isOpen;
+  return <article className={`card${e.overall == "no" ? " dim" : ""}${fade ? " fade" : ""}`} id={`card-${p.id}`} ref={el => { refs.cards.current[p.id] = el }}>
     <div className="top">
       <div>
         <Badge variant={STATUS_VARIANT[st]}>{`${st} ${dl}`}</Badge>
@@ -35,7 +37,7 @@ export default function PolicyCard({ item, reviews }) {
     <div className="cact">
       {/* 두 글자를 같은 칸에 겹쳐 두고 하나만 보이게 → 눌러도 버튼 너비가 그대로 (옆 버튼이 밀리지 않음) */}
       <Button className="ctoggle" aria-expanded={isOpen} ref={el => { refs.openButtons.current[p.id] = el }} onClick={() => toggleOpen(p.id)}>
-        <span className={isOpen ? "off" : undefined}>자세히 보기</span><span className={isOpen ? undefined : "off"}>접기</span>
+        <span className={isOpen ? "off" : undefined}>자세히 보기<span aria-hidden="true"> ▾</span></span><span className={isOpen ? undefined : "off"}>접기<span aria-hidden="true"> ▴</span></span>
       </Button>
       {officialUrl
         ? <Button as="a" variant="soft" href={officialUrl} target="_blank" rel="noopener noreferrer">{`${p.applicationUrl ? "공식 신청 페이지" : "공식 공고문"} ↗`}</Button>
