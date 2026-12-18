@@ -1,4 +1,4 @@
-// 내 조건 패널의 칩 한 줄 (카테고리 · 모집 상태 · 기관)
+// 내 조건 패널의 칩 한 줄 (카테고리 · 모집 상태)
 import Chip from "../../components/Chip";
 
 export default function FilterRow({ id, label, options, selected, onToggle, chipsRef }) {

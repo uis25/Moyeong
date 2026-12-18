@@ -3,7 +3,6 @@ import { evaluate } from "./eligibility";
 import { status } from "./policyStatus";
 import { queryScore } from "./search";
 import { parseYmd } from "./date";
-import { agencyGroup } from "../constants/agencies";
 
 const RANK = { ok: 0, unknown: 1, no: 2 };
 /** 모집 상태 순서 (작을수록 위). 원본은 "마감은 맨 뒤"만 있었고 나머지 상태는 구분하지 않았음 (docs/differences.md) */
@@ -19,7 +18,7 @@ const endTime = p => p.applicationEnd ? +parseYmd(p.applicationEnd) : Infinity;
  */
 export function buildPolicyList(policies, { profile, conditions, QX, hide, hideEnd, sort }) {
   let L = policies.map(p => ({ p, e: evaluate(p, profile), st: status(p), qs: 0 }))
-    .filter(x => (!conditions.cats.length || x.p.category.some(c => conditions.cats.includes(c))) && (!conditions.sts.length || conditions.sts.includes(x.st)) && (!conditions.orgs.length || conditions.orgs.includes(agencyGroup(x.p.organization))) && (x.qs = queryScore(x.p, QX)) > 0);
+    .filter(x => (!conditions.cats.length || x.p.category.some(c => conditions.cats.includes(c))) && (!conditions.sts.length || conditions.sts.includes(x.st)) && (x.qs = queryScore(x.p, QX)) > 0);
   if (hide) L = L.filter(x => x.e.overall != "no");
   if (hideEnd) L = L.filter(x => x.st != "마감");
   L.sort((a, b) => {

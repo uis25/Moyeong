@@ -19,7 +19,7 @@ export const EXPERIENCE_RANGES = [[0, 0], [0.01, 3], [3.01, 4.99], [5, 9.99], [1
 export const BUSINESS_OPTIONS = [["1", "등록함"], ["0", "등록 안 함"]];
 
 /** 내 조건 초기값 */
-export const EMPTY_CONDITIONS = { birthYear: "", region: "", exp: "", biz: "", cats: [], sts: [], orgs: [] };
+export const EMPTY_CONDITIONS = { birthYear: "", region: "", exp: "", biz: "", cats: [], sts: [] };
 
 /** 정책 목록 한 쪽에 보여 줄 개수 */
 export const PAGE_SIZE = 10;

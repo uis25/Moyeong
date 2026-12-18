@@ -173,19 +173,10 @@ const ORIGINAL_SCRIPT = async ({ policies, headings, guides, samples }) => {
     age.min = "1900"; age.max = String(new Date().getFullYear()); age.placeholder = "예: 1994";
     ["영농 준비 중", "3년 이하", "3년 초과~5년 미만", "5년 이상~10년 미만", "10년 이상"].forEach((t, i) => { document.querySelector(`#exp option[value="${i}"]`).textContent = t });
   }
-  // 기관 필터 · 기관 배지 (차이 43번): 내 조건에 '기관' 칩 줄(모집 상태 다음), 목록을 주관 기관 묶음으로 거름. 저장은 bmy의 orgs 칸
+  // 기관 배지 (차이 43번): 카드 위 모집 상태 배지 뒤에 주관 기관 묶음 이름
   {
     const ag = await import("/src/constants/agencies.js");
-    window.__agencyGroup = ag.agencyGroup; window.__agencyLabel = ag.agencyLabel; window.__ORGS = ag.AGENCY_GROUPS;
-    const row = document.getElementById("sts").closest(".frow");
-    row.insertAdjacentHTML("afterend", '<div class="frow"><span class="flab" id="orgs-l">기관</span><div class="chips" id="orgs" role="group" aria-labelledby="orgs-l"></div></div>');
-    S.orgs = (S.orgs || []).filter(x => ag.AGENCY_GROUPS.includes(x));
-    (0, eval)('save = function () { if (!S.orgs) S.orgs = []; ls.set("bmy", S) }'); // 원본 전체 초기화는 orgs 없이 S를 새로 만듦
-    redefine("render", 'chips($("sts"),STS,"sts");', 'chips($("sts"),STS,"sts");if(!S.orgs)S.orgs=[];chips($("orgs"),window.__ORGS,"orgs");');
-    redefine("render", 'S.sts.forEach(c=>tg.push(["sts:"+c,c]));', 'S.sts.forEach(c=>tg.push(["sts:"+c,c]));S.orgs.forEach(c=>tg.push(["orgs:"+c,c]));');
-    redefine("render", '&&(!S.sts.length||S.sts.includes(x.st))', '&&(!S.sts.length||S.sts.includes(x.st))&&(!S.orgs.length||S.orgs.includes(window.__agencyGroup(x.p.organization)))');
-    // 정책명으로 이동할 때 다른 필터와 같이 기관 필터도 풂
-    document.addEventListener("click", e => { if (e.target.closest("[data-cal]")) S.orgs = [] }, true);
+    window.__agencyLabel = ag.agencyLabel;
   }
   // 공식 공고 바로가기 (차이 44번): 타원 칩 대신 글자 링크 (스타일은 React의 OfficialSources.css를 그대로 씀)
   {
@@ -348,8 +339,6 @@ const desktop = [
   ["hero-cta", async p => { await p.click("#herocta"); await p.mouse.move(5, 890); await settle(p) }],
   ["chip-농지", async p => { await p.click("#cats >> text=농지"); await settle(p, 300) }],
   ["chip-농지-off", async p => { await p.click("#cats >> text=농지"); await settle(p, 300) }],
-  ["chip-org", async p => { await p.click("#orgs >> text=서귀포농업기술센터"); await settle(p, 300) }],
-  ["chip-org-off", async p => { await p.click("#orgs >> text=서귀포농업기술센터"); await settle(p, 300) }],
   ["age", async p => { await p.fill("#age", "1994"); await settle(p, 300) }],
   ["open-reg", async p => { await p.click('[data-sel="reg"] .selbtn'); await settle(p, 300) }],
   ["region", async p => { await p.click('[data-sel="reg"] [data-value="제주시"]'); await settle(p, 300) }],

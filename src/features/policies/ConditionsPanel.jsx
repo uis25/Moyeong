@@ -6,11 +6,10 @@ import FilterRow from "./FilterRow";
 import SelectField from "./SelectField";
 import { CATEGORIES, STATUSES, REGIONS, EXPERIENCE_LABELS, BUSINESS_OPTIONS } from "../../constants/conditions";
 import { TODAY } from "../../utils/date";
-import { AGENCY_GROUPS } from "../../constants/agencies";
 import { useApp } from "../../app/AppContext";
 
 /** 조건을 하나라도 골랐는지 */
-const hasCondition = c => c.birthYear !== "" || !!c.region || c.exp !== "" || c.biz !== "" || c.cats.length > 0 || c.sts.length > 0 || c.orgs.length > 0;
+const hasCondition = c => c.birthYear !== "" || !!c.region || c.exp !== "" || c.biz !== "" || c.cats.length > 0 || c.sts.length > 0;
 
 export default function ConditionsPanel() {
   const { view, conditions: c, refs, changeCondition, toggleFilter, resetAll } = useApp();
@@ -21,7 +20,6 @@ export default function ConditionsPanel() {
     <div className="phead"><h2>내 조건</h2><Button variant="outline" id="reset" className={hasCondition(c) ? undefined : "off"} aria-hidden={hasCondition(c) ? undefined : "true"} onClick={resetAll}>전체 초기화</Button></div>
     <FilterRow id="cats" label="카테고리" options={CATEGORIES} selected={c.cats} onToggle={x => toggleFilter("cats", x)} chipsRef={refs.cats} />
     <FilterRow id="sts" label="모집 상태" options={STATUSES} selected={c.sts} onToggle={x => toggleFilter("sts", x)} chipsRef={refs.sts} />
-    <FilterRow id="orgs" label="기관" options={AGENCY_GROUPS} selected={c.orgs} onToggle={x => toggleFilter("orgs", x)} />
     <div className="row">
       <div><label htmlFor="age">출생연도</label><input id="age" ref={refs.age} type="number" min="1900" max={TODAY.getFullYear()} placeholder="예: 1994" value={c.birthYear} onChange={onChange("birthYear")} /></div>
       <SelectField id="reg" label="영농 지역" value={c.region} options={REGIONS.map(r => [r, r])} onChange={v => changeCondition("region", v)} />

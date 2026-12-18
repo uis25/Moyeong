@@ -3,7 +3,7 @@
 
 /** 저장 키 (원본과 같은 키를 그대로 사용) */
 export const STORAGE_KEYS = {
-  conditions: "bmy",      // 내 조건 {age(출생연도), region, exp, biz, cats[], sts[], orgs[](기관 묶음)}
+  conditions: "bmy",      // 내 조건 {age(출생연도), region, exp, biz, cats[], sts[]}
   favorites: "bmy_fav",   // 관심 정책 id 배열
   documents: "bmy_docs",  // 서류 체크 {"정책id:서류번호": boolean}
   records: "bmy_rec",     // 신청 기록 {정책id: 진행 상태}
