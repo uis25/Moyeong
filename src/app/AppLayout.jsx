@@ -20,6 +20,8 @@ import FavoritesView from "../features/favorites/FavoritesView";
 import RecordsView from "../features/records/RecordsView";
 import MyPageView from "../features/mypage/MyPageView";
 import FeedbackButton from "../features/feedback/FeedbackButton";
+import TabBar from "../features/navigation/TabBar";
+import MobileFilterBar from "../features/policies/MobileFilterBar";
 import { useApp } from "./AppContext";
 
 export default function AppLayout() {
@@ -31,6 +33,7 @@ export default function AppLayout() {
       <PageGuide />
       <HomeView />
       <SearchBox />
+      <MobileFilterBar />
       <ConditionsPanel />
       <CalendarView />
       {/* 관심 정책 · 신청 기록 · 마이페이지가 함께 쓰는 영역 */}
@@ -46,5 +49,7 @@ export default function AppLayout() {
     <SiteFooter />
     {/* 모든 화면에서 오른쪽 아래에 떠 있는 의견 남기기 버튼 (원본에 없던 기능, docs/differences.md 28번) */}
     <FeedbackButton />
+    {/* 모바일 하단 탭 (docs/differences.md 48번) */}
+    <TabBar />
   </>;
 }

@@ -6,6 +6,8 @@ import FilterRow from "./FilterRow";
 import SelectField from "./SelectField";
 import { CATEGORIES, STATUSES, REGIONS, EXPERIENCE_LABELS, BUSINESS_OPTIONS } from "../../constants/conditions";
 import { TODAY } from "../../utils/date";
+import ConditionsSheet from "./ConditionsSheet";
+import useMobile from "../../hooks/useMobile";
 import { useApp } from "../../app/AppContext";
 
 /** 조건을 하나라도 골랐는지 */
@@ -14,6 +16,7 @@ const hasCondition = c => c.birthYear !== "" || !!c.region || c.exp !== "" || c.
 export default function ConditionsPanel() {
   const { view, conditions: c, refs, changeCondition, toggleFilter, resetAll } = useApp();
   const onChange = field => e => changeCondition(field, e.target.value);
+  if (useMobile()) return <ConditionsSheet />; // 모바일은 아래에서 올라오는 시트 (docs/differences.md 48번)
 
   return <Panel id="top-panel" ref={refs.topPanel} hidden={view != "list"}>
     {/* 전체 초기화: 조건이 없을 때도 자리는 차지한 채 숨겨 두어, 버튼이 생기고 없어져도 상자 크기가 바뀌지 않음 */}

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import useDocumentEvent from "../../hooks/useDocumentEvent";
 import { TODAY } from "../../utils/date";
+import { isMobileNow } from "../../hooks/useMobile";
 import { useApp } from "../../app/AppContext";
 
 export default function useCalendar() {
@@ -31,9 +32,9 @@ export default function useCalendar() {
 
   // 다른 화면으로 가면 날짜 팝업 닫기 (원본은 열린 채로 남아 달력으로 돌아오면 다시 보였음)
   useEffect(() => { if (view != "cal") setSelected(null) }, [view]);
-  // 팝업 바깥을 누르면 닫기
+  // 팝업 바깥을 누르면 닫기 (모바일은 팝업 대신 달력 아래 목록이라 그대로 둠)
   useDocumentEvent("click", e => {
-    if (view == "cal" && selected && !e.target.closest(".calpop,[data-calday],[data-calnav]")) setSelected(null);
+    if (view == "cal" && !isMobileNow() && selected && !e.target.closest(".calpop,[data-calday],[data-calnav]")) setSelected(null);
   }, true);
   useDocumentEvent("keydown", e => { if (e.key == "Escape" && view == "cal" && selected) close({}) });
 

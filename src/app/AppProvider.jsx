@@ -16,6 +16,8 @@ import { saveFavorite, removeFavorite } from "../services/favoritesService";
 import { saveDocumentCheck } from "../services/documentsService";
 import { saveRecord, removeRecord } from "../services/recordsService";
 import { addRecent, removeRecent, clearRecent } from "../services/recentService";
+import { loadClosedGuides, saveClosedGuides } from "../services/guideService";
+import { isMobileNow } from "../hooks/useMobile";
 
 export default function AppProvider({ initial, children }) {
   const { policies, sources, userId } = initial;
@@ -33,6 +35,9 @@ export default function AppProvider({ initial, children }) {
   const [sort, setSort] = useState("fit");
   const [hideMismatch, setHideMismatch] = useState(() => hasProfile(initial.conditions));
   const [hideClosed, setHideClosed] = useState(false);
+  const [condOpen, setCondOpen] = useState(false);     // 모바일: 내 조건 시트를 열었는지 (docs/differences.md 48번)
+  const [closedGuides, setClosedGuides] = useState(loadClosedGuides); // 넓은 화면: 이용 가이드를 닫은 화면 (이 기기에 저장)
+  const [mobileGuides, setMobileGuides] = useState([]);              // 모바일: 이용 가이드를 연 화면 (처음엔 모두 닫힘, 저장하지 않음)
 
   // 스크롤·포커스 이동 대상
   const refs = {
@@ -144,11 +149,23 @@ export default function AppProvider({ initial, children }) {
     flushSync(() => { if (view != "list") setView("list"); if (v) setSort(v); setPage(1) });
     scrollToListTop();
   }
-  /** 내 조건 설정으로 이동 */
-  function goConditions() { if (view != "list") goView("list"); scrollTo(refs.topPanel.current, refs.age.current) }
+  /** 내 조건 설정으로 이동 (모바일은 목록 위에 내 조건 시트를 엶) */
+  function goConditions() {
+    if (isMobileNow()) { if (view != "list") goView("list"); setCondOpen(true); return }
+    if (view != "list") goView("list"); scrollTo(refs.topPanel.current, refs.age.current);
+  }
+  /** 모바일 정책 상세 화면 닫기 (목록은 보던 자리 그대로) */
+  function closeDetail() { flushSync(() => setOpenId(null)) }
+  /** 이용 가이드 닫기·다시 열기. 넓은 화면은 닫은 상태를 화면마다 이 기기에 저장, 모바일은 처음엔 닫혀 있고 '이용 가이드' 버튼으로 엶 */
+  function toggleGuide(close) {
+    if (isMobileNow()) { setMobileGuides(g => close ? g.filter(v => v != view) : [...g.filter(v => v != view), view]); return }
+    const next = close ? [...closedGuides.filter(v => v != view), view] : closedGuides.filter(v => v != view);
+    setClosedGuides(next); saveClosedGuides(next);
+  }
   /** 홈 메뉴·상단 숫자에서 이동 (cond·srcs는 목록의 해당 영역으로) */
   function goTarget(g) {
-    if (g == "cond" || g == "srcs") { goView("list"); scrollTo((g == "cond" ? refs.topPanel : refs.srcs).current, g == "cond" ? refs.age.current : null) }
+    if (g == "cond") goConditions();
+    else if (g == "srcs") { goView("list"); scrollTo(refs.srcs.current, null) }
     else goView(g);
   }
   /** 정책명을 누르면 목록으로 가서 필터를 풀고 해당 카드를 펼침 */
@@ -161,12 +178,12 @@ export default function AppProvider({ initial, children }) {
     await saveConditions(next);
   }
   const value = {
-    policies, sources, userId, initialReviews: initial.reviews, conditions, favorites, documents, records, recent, view, openId, queryInput, query, sort, hideMismatch, hideClosed,
+    policies, sources, userId, initialReviews: initial.reviews, conditions, favorites, documents, records, recent, view, openId, queryInput, query, sort, hideMismatch, hideClosed, condOpen, closedGuides, mobileGuides,
     QX, QRE, list, page: currentPage, totalPages, statuses, refs,
     goView, scrollToListTop, search, changeQueryInput, clearQuery,
     changeCondition, toggleFilter, resetAll, changeSort, changeHideMismatch, changeHideClosed, changePage,
     toggleOpen, keepCardTopVisible, toggleFavorite, toggleRecord, toggleDocument, removeRecentPolicy, clearRecentPolicies,
-    heroCta, sortGo, goConditions, goTarget, openPolicy,
+    heroCta, sortGo, goConditions, goTarget, openPolicy, setCondOpen, closeDetail, toggleGuide,
   };
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

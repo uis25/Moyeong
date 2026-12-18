@@ -36,3 +36,4 @@
 @import "../features/home/NowSection.css";
 @import "../features/home/GoalSection.css";
 @import "../features/home/HomeView.css";
+@import "./mobile.css"; /* 모바일 화면 (720px 이하) — 맨 마지막 (docs/differences.md 48번) */

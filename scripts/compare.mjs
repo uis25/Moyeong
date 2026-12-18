@@ -1,6 +1,6 @@
 // 원본(original/original/index.html)과 React 앱을 같은 조작으로 비교하는 스크립트
 // 사용법: npm run compare            → 전체 시나리오
-//         npm run compare -- mobile  → 한 묶음만 (desktop, desktop-full, dark, tablet, mobile, mobile-full)
+//         npm run compare -- tablet  → 한 묶음만 (desktop, desktop-full, dark, tablet). 모바일은 새 디자인이라 비교하지 않음 (차이 48번)
 // 단계마다 스크린샷 픽셀 · 보이는 모든 요소의 계산된 스타일 · 화면 텍스트 · 스크롤 위치 · localStorage 를 비교하고,
 // 다른 단계가 있으면 compare-results/ 에 원본/React/차이 이미지를 저장합니다.
 import { chromium } from "playwright";
@@ -512,8 +512,7 @@ const suites = [
   ["desktop-full", desktop.slice(0, 1).concat([["list", async p => { await p.click("#herocta"); await settle(p) }]]), { viewport: { width: 1280, height: 900 } }, true],
   ["dark", desktop.slice(0, 12), { viewport: { width: 1280, height: 900 }, colorScheme: "dark" }],
   ["tablet", mobile, { viewport: { width: 768, height: 1024 } }],
-  ["mobile", mobile, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
-  ["mobile-full", mobile.slice(0, 1), { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, true],
+  // 모바일(720px 이하)은 원본과 다른 새 디자인이라(차이 48번) 원본과 비교하지 않음. 넓은 화면·태블릿은 그대로 비교
 ];
 try {
   for (const [label, steps, opts, full] of suites) {
