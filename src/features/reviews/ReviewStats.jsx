@@ -10,6 +10,6 @@ export default function ReviewStats({ stats }) {
       <span className="bt" role="img" aria-label={`${pct(x)}%`}><i style={{ width: `${x.c / stats.n * 100}%` }}></i></span>
       <span className="bn">{`${x.c}명 · ${pct(x)}%`}</span>
     </div>)}
-    <div className="rvs">{reviewSummary(stats)}<div className="note">키워드 빈도 기반 요약 (AI 요약 아님). 후기는 사용자 경험이며 공식 정책 정보가 아닙니다.</div></div>
+    <div className="rvs">{reviewSummary(stats)}</div>
   </>;
 }

@@ -39,6 +39,7 @@ const ORIGINAL_OVERRIDES = [
   ".calleg{gap:8px}.calleg .cnt{font-size:14px;line-height:20px;padding:2px 10px}", // 달력 범례 (차이 46번)
   "@media(min-width:721px){nav .w{height:64px;gap:32px}nav a.brand{margin-right:8px}}", // 넓은 화면 메뉴바 간격 (차이 47번)
   ".card.open{border-color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary)}", // 펼친 카드 진한 초록 테두리 (차이 42번)
+  ".rvs .note{display:none}", // 후기 요약 아래 안내 문구 없앰 (차이 49번)
   // 글꼴 출처 차이(차이 3번): Google Fonts와 npm 패키지의 글꼴 파일이 ◉ 기호를 몇 픽셀 다르게 그림 → 원본 쪽 ◉도 React와 같은 파일로
   // (같은 글꼴 이름·범위가 겹치면 나중에 정의한 @font-face가 먼저 쓰임)
   ...[400, 500, 700, 800].map(w => `@font-face{font-family:"Noto Sans KR";font-weight:${w};font-style:normal;unicode-range:U+25C9;src:url(/node_modules/@fontsource/noto-sans-kr/files/noto-sans-kr-96-${w}-normal.woff2) format("woff2")}`),
