@@ -25,7 +25,7 @@ export default function useReviews() {
   async function act(a, pid, v) {
     const s = { ...uiOf(pid), msg: "" };
     let next = null, save = null;
-    if (a == "open") s.open = !s.open;
+    if (a == "open") { s.open = !s.open; if (!s.open) s.write = false } // 접기: 쓰던 후기 창도 닫음 (쓴 내용은 남음, docs/differences.md 51번)
     else if (a == "write") {
       s.write = !s.write;
       const mine = reviewsOf(pid).find(r => r.authorId == userId);
